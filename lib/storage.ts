@@ -1,6 +1,6 @@
 "use server";
 
-import { supabaseServer } from "~/lib/supabase";
+import { supabaseAdmin } from "~/lib/supabase/admin";
 
 export async function uploadImage(file: File): Promise<string> {
   const ext = file.name.split(".").pop();
@@ -9,7 +9,7 @@ export async function uploadImage(file: File): Promise<string> {
 
   const buffer = Buffer.from(await file.arrayBuffer());
 
-  const { data, error } = await supabaseServer.storage
+  const { data, error } = await supabaseAdmin.storage
     .from("products")
     .upload(filePath, buffer, {
       contentType: file.type,
@@ -17,7 +17,7 @@ export async function uploadImage(file: File): Promise<string> {
 
   if (error) throw error;
 
-  return supabaseServer.storage.from("products").getPublicUrl(data.path).data
+  return supabaseAdmin.storage.from("products").getPublicUrl(data.path).data
     .publicUrl;
 }
 
@@ -25,5 +25,5 @@ export async function deleteImage(imageUrl: string) {
   const path = imageUrl.split("/storage/v1/object/public/products/")[1];
   if (!path) return;
 
-  await supabaseServer.storage.from("products").remove([path]);
+  await supabaseAdmin.storage.from("products").remove([path]);
 }

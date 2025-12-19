@@ -9,7 +9,7 @@ import {
 } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { deleteProduct } from "~/app/actions/product-action";
-import { Product } from "~/lib/generated/prisma";
+import { Product } from "@prisma/client";
 
 export function ProductCard({ product }: { product: Product }) {
   const handleDeleteProduct = async (productId: Product["id"]) => {

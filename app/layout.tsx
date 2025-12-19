@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
-import { DashboardLayout } from "~/components/layout/dashboard-layout";
 import NextTopLoader from "nextjs-toploader";
-
+import { Toaster } from "~/components/ui/sonner";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -24,7 +23,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.variable} antialiased`}>
-        <DashboardLayout>{children}</DashboardLayout>
+        {children}
+        <Toaster />
         <NextTopLoader
           color="var(--color-primary)"
           height={3}

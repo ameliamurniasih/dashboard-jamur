@@ -9,14 +9,20 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { SignOutDialog } from "~/components/sign-out-dialog";
 import { Suspense } from "react";
 import { getInitials } from "~/lib/format";
+import { LogOut } from "lucide-react";
 
-export function ProfileDropdown() {
+type ProfileUser = {
+  name: string;
+  email: string;
+  avatar?: string;
+};
+
+export function ProfileDropdown({ user }: { user: ProfileUser }) {
   const [open, setOpen] = useDialogState();
 
   return (
@@ -25,24 +31,24 @@ export function ProfileDropdown() {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-8 w-8 rounded-full">
             <Avatar className="h-8 w-8">
-              <AvatarImage src={"/avatars/shadcn.jpg"} alt="shadcn" />
-              <AvatarFallback>{getInitials("Shadcn Admin")}</AvatarFallback>
+              <AvatarImage
+                src={user.avatar || "/avatars/shadcn.jpg"}
+                alt="shadcn"
+              />
+              <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end" forceMount>
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col gap-1.5">
-              <p className="text-sm leading-none font-medium">Shadcn</p>
-              <p className="text-muted-foreground text-xs leading-none">
-                Admin
-              </p>
+              <p className="text-sm leading-none font-medium">{user?.email}</p>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setOpen(true)}>
+            <LogOut />
             Keluar
-            <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

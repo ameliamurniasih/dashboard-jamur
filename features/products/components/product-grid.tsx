@@ -1,4 +1,4 @@
-import { Product } from "~/lib/generated/prisma";
+import { Product } from "@prisma/client";
 import { ProductCard } from "./product-card";
 
 export function ProductGrid({ products }: { products: Product[] }) {

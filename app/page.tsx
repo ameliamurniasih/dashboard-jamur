@@ -1,1 +1,1 @@
-export { default } from "~/features/products";
+export { default } from "~/features/auth";
