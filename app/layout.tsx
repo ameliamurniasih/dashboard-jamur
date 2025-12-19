@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
+import { DashboardLayout } from "~/components/layout/dashboard-layout";
+import NextTopLoader from "nextjs-toploader";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -24,10 +23,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+      <body className={`${poppins.variable} antialiased`}>
+        <DashboardLayout>{children}</DashboardLayout>
+        <NextTopLoader
+          color="var(--color-primary)"
+          height={3}
+          crawlSpeed={200}
+          showSpinner={false}
+          easing="ease"
+          speed={400}
+          shadow="0 0 10px var(--color-primary), 0 0 5px var(--color-primary)"
+        />
       </body>
     </html>
   );
