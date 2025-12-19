@@ -1,21 +1,25 @@
 import { getProducts } from "~/app/actions/product-action";
-import { ProductFormDialog } from "./components/product-form";
-import { ProductGrid } from "./components/product-grid";
+import { ProductsGrid } from "./components/products-grid";
 import { Main } from "~/components/layout/main";
+import ProductsButtonAction from "./components/products-button-action";
+import { ProductsDialogs } from "./components/products-dialogs";
 
 export default async function ProductsPage() {
   const products = await getProducts();
 
   return (
-    <Main>
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Daftar Produk</h2>
-          <p className="text-muted-foreground">Kelola produk anda disini.</p>
+    <>
+      <Main>
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">Daftar Produk</h2>
+            <p className="text-muted-foreground">Kelola produk anda disini.</p>
+          </div>
+          <ProductsButtonAction />
         </div>
-        <ProductFormDialog />
-      </div>
-      <ProductGrid products={products} />
-    </Main>
+        <ProductsGrid products={products} />
+      </Main>
+      <ProductsDialogs />
+    </>
   );
 }

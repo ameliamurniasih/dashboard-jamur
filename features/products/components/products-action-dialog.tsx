@@ -6,74 +6,123 @@ import { Button } from "~/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
-import { Textarea } from "~/components/ui/textarea";
+import { Product } from "@prisma/client";
+import { ProductFormValues, productSchema } from "../data/schema";
+import { createProduct, updateProduct } from "~/app/actions/product-action";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { createProduct } from "~/app/actions/product-action";
-import { ProductFormValues, productSchema } from "../data/schema";
-import { useState } from "react";
+import { Textarea } from "~/components/ui/textarea";
+import { toast } from "sonner";
+import { SelectDropdown } from "~/components/select-dropdown";
+import { ImageUpload } from "~/components/image-upload";
 
-export function ProductFormDialog() {
-  const [open, setOpen] = useState(false);
+const UNIT_OPTIONS = [
+  { label: "Kilogram (kg)", value: "kg" },
+  { label: "Gram (g)", value: "g" },
+  { label: "Pieces (pcs)", value: "pcs" },
+  { label: "Box", value: "box" },
+  { label: "Pack", value: "pack" },
+  { label: "Liter (L)", value: "L" },
+  { label: "Mililiter (mL)", value: "mL" },
+  { label: "Meter (m)", value: "m" },
+];
+
+type ProductActionDialogProps = {
+  currentProduct?: Product;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+export function ProductsActionDialog({
+  currentProduct,
+  open,
+  onOpenChange,
+}: ProductActionDialogProps) {
+  const isEdit = !!currentProduct;
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
-    defaultValues: {
-      name: "",
-      price: "",
-      stock: "",
-      image: undefined,
-      description: "",
-    },
+    defaultValues: isEdit
+      ? {
+          name: currentProduct.name,
+          price: currentProduct.price,
+          unit: currentProduct.unit ?? "",
+          image: undefined,
+          description: currentProduct.description ?? "",
+          isEdit: true,
+        }
+      : {
+          name: "",
+          price: "",
+          unit: "",
+          image: undefined,
+          description: "",
+          isEdit: false,
+        },
   });
 
-  async function onSubmit(values: ProductFormValues) {
+  const onSubmit = async (values: ProductFormValues) => {
     try {
       const formData = new FormData();
 
       formData.append("name", values.name);
       formData.append("price", values.price);
-      formData.append("stock", values.stock);
+      formData.append("unit", values.unit ?? "");
       formData.append("description", values.description ?? "");
 
       if (values.image instanceof File) {
         formData.append("image", values.image);
       }
 
-      await createProduct(formData);
+      if (isEdit && currentProduct) {
+        await updateProduct(currentProduct.id, formData);
+      } else {
+        await createProduct(formData);
+      }
+
+      toast.success("Produk berhasil disimpan.");
       form.reset();
-      setOpen(false);
+      onOpenChange(false);
     } catch (error) {
-      console.error("Error creating product:", error);
+      console.error("Error saving product:", error);
+      toast.error("Gagal menyimpan produk. Silakan coba lagi.");
     }
-  }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>Tambah Produk</Button>
-      </DialogTrigger>
-
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Tambah Produk</DialogTitle>
+    <Dialog
+      open={open}
+      onOpenChange={(state) => {
+        form.reset();
+        onOpenChange(state);
+      }}
+    >
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader className="text-start">
+          <DialogTitle>
+            {isEdit ? "Ubah Produk" : "Tambah Produk Baru"}
+          </DialogTitle>
+          <DialogDescription>
+            {isEdit ? "Ubah produk disini. " : "Buat produk baru di sini. "}
+            Klik simpan jika sudah selesai.
+          </DialogDescription>
         </DialogHeader>
-
         <form
           id="product-form"
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-4"
+          className="h-105 w-[calc(100%+0.75rem)] space-y-2 overflow-y-auto py-1 pe-3"
         >
-          <FieldGroup>
+          <FieldGroup className="gap-4">
             {/* Nama */}
             <Controller
               name="name"
@@ -97,7 +146,7 @@ export function ProductFormDialog() {
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel>Harga</FieldLabel>
                   <Input
-                    type="number"
+                    type="text"
                     inputMode="numeric"
                     placeholder="15000"
                     {...field}
@@ -109,18 +158,18 @@ export function ProductFormDialog() {
               )}
             />
 
-            {/* Stok */}
+            {/* Unit */}
             <Controller
-              name="stock"
+              name="unit"
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Stok</FieldLabel>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    placeholder="10"
-                    {...field}
+                  <FieldLabel>Satuan</FieldLabel>
+                  <SelectDropdown
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    items={UNIT_OPTIONS}
+                    placeholder="Pilih satuan"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -133,18 +182,19 @@ export function ProductFormDialog() {
             <Controller
               name="image"
               control={form.control}
-              render={({ field: { onChange, ...field }, fieldState }) => (
+              render={({
+                field: { value, onChange, ...field },
+                fieldState,
+              }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel>Foto Produk</FieldLabel>
-                  <Input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      onChange(file ?? undefined);
-                    }}
+                  <ImageUpload
+                    value={value}
+                    onChange={onChange}
+                    previewUrl={isEdit ? currentProduct.image : null}
+                    accept="image/png,image/jpeg,image/jpg"
+                    maxSize={2 * 1024 * 1024}
                     {...field}
-                    value={undefined}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -159,12 +209,12 @@ export function ProductFormDialog() {
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Deskripsi</FieldLabel>
+                  <FieldLabel>Deskripsi (opsional)</FieldLabel>
                   <Textarea
                     {...field}
                     value={field.value ?? ""}
                     rows={4}
-                    className="resize-none"
+                    className="min-h-32 resize-none"
                     placeholder="Deskripsi produk"
                   />
                   {fieldState.invalid && (
@@ -174,7 +224,8 @@ export function ProductFormDialog() {
               )}
             />
           </FieldGroup>
-
+        </form>
+        <DialogFooter>
           <div className="flex justify-end gap-2">
             <Button
               type="button"
@@ -183,11 +234,15 @@ export function ProductFormDialog() {
             >
               Reset
             </Button>
-            <Button type="submit" disabled={form.formState.isSubmitting}>
+            <Button
+              type="submit"
+              disabled={form.formState.isSubmitting}
+              form="product-form"
+            >
               {form.formState.isSubmitting ? "Menyimpan..." : "Simpan"}
             </Button>
           </div>
-        </form>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

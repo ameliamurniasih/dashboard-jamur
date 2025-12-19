@@ -9,7 +9,7 @@ export async function createProduct(formData: FormData) {
   try {
     const name = formData.get("name") as string;
     const price = formData.get("price") as string;
-    const stock = formData.get("stock") as string;
+    const unit = formData.get("unit") as string;
     const image = formData.get("image") as File | null;
     const description = formData.get("description") as string;
 
@@ -17,7 +17,7 @@ export async function createProduct(formData: FormData) {
     const parsed = productInputSchema.safeParse({
       name,
       price: price,
-      stock,
+      unit: unit || undefined,
       image: image && image.size > 0 ? image : undefined,
       description: description || undefined,
     });
@@ -40,7 +40,7 @@ export async function createProduct(formData: FormData) {
       data: {
         name: validatedData.name,
         price: validatedData.price,
-        stock: validatedData.stock,
+        unit: validatedData.unit || null,
         image: imageUrl,
         description: validatedData.description || null,
       },
@@ -81,7 +81,7 @@ export async function deleteProduct(id: string) {
 }
 
 export async function getProducts(q?: string) {
-  return prisma.product.findMany({
+  const products = await prisma.product.findMany({
     where: q
       ? {
           name: {
@@ -90,7 +90,37 @@ export async function getProducts(q?: string) {
           },
         }
       : undefined,
+    include: {
+      stocks: {
+        select: {
+          quantity: true,
+        },
+      },
+      transactions: {
+        select: {
+          quantity: true,
+        },
+      },
+    },
     orderBy: { createdAt: "desc" },
+  });
+
+  // Hitung available stock untuk setiap produk
+  return products.map((product) => {
+    const totalStockIn = product.stocks.reduce(
+      (sum, stock) => sum + stock.quantity,
+      0,
+    );
+    const totalStockOut = product.transactions.reduce(
+      (sum, transaction) => sum + transaction.quantity,
+      0,
+    );
+    const availableStock = totalStockIn - totalStockOut;
+
+    return {
+      ...product,
+      availableStock,
+    };
   });
 }
 
@@ -99,15 +129,15 @@ export async function updateProduct(id: string, formData: FormData) {
     // 1. Extract data dari FormData
     const name = formData.get("name") as string;
     const price = formData.get("price") as string;
-    const stock = formData.get("stock") as string;
+    const unit = formData.get("unit") as string;
     const image = formData.get("image") as File | null;
     const description = formData.get("description") as string;
 
     // 2. Validasi data
     const parsed = productInputSchema.safeParse({
       name,
-      price: Number(price),
-      stock: Number(stock),
+      price: price,
+      unit: unit || undefined,
       image: image && image.size > 0 ? image : undefined,
       description: description || undefined,
     });
@@ -142,7 +172,7 @@ export async function updateProduct(id: string, formData: FormData) {
       data: {
         name: validatedData.name,
         price: validatedData.price,
-        stock: validatedData.stock,
+        unit: validatedData.unit || null,
         image: imageUrl,
         description: validatedData.description || null,
       },
