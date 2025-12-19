@@ -1,7 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_PATHS = ["/dashboard", "/dashboard/transactions"];
+const PROTECTED_PATHS = [
+  "/dashboard",
+  "/dashboard/stocks",
+  "/dashboard/transactions",
+];
 
 export async function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;

@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Package } from "lucide-react";
+import { CreditCard, Layers, Package } from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
 
@@ -21,6 +21,11 @@ const data = {
       title: "Produk",
       url: "/dashboard",
       icon: Package,
+    },
+    {
+      title: "Stok",
+      url: "/dashboard/stocks",
+      icon: Layers,
     },
     {
       title: "Transaksi",
