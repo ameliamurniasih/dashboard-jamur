@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, ChevronsUpDown, EyeOff } from "lucide-react";
 import { type Column } from "@tanstack/react-table";
 import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
@@ -8,7 +9,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { ArrowDown, ArrowUp, ArrowUpDown, EyeOff } from "lucide-react";
 
 type DataTableColumnHeaderProps<TData, TValue> =
   React.HTMLAttributes<HTMLDivElement> & {
@@ -40,29 +40,24 @@ export function DataTableColumnHeader<TData, TValue>({
             ) : column.getIsSorted() === "asc" ? (
               <ArrowUp className="ms-2 h-4 w-4" />
             ) : (
-              <ArrowUpDown className="ms-2 h-4 w-4" />
+              <ChevronsUpDown className="ms-2 h-4 w-4" />
             )}
           </Button>
         </DropdownMenuTrigger>
-
         <DropdownMenuContent align="start">
-          {/* Sort Asc */}
           <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
-            <ArrowUp className="text-muted-foreground/70 mr-2 size-3.5" />
-            Ascending
+            <ArrowUp className="text-muted-foreground/70 size-3.5" />
+            Asc
           </DropdownMenuItem>
-
-          {/* Sort Desc */}
           <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
-            <ArrowDown className="text-muted-foreground/70 mr-2 size-3.5" />
-            Descending
+            <ArrowDown className="text-muted-foreground/70 size-3.5" />
+            Desc
           </DropdownMenuItem>
-
           {column.getCanHide() && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
-                <EyeOff className="text-muted-foreground/70 mr-2 size-3.5" />
+                <EyeOff className="text-muted-foreground/70 size-3.5" />
                 Hide
               </DropdownMenuItem>
             </>

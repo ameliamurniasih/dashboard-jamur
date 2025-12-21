@@ -47,7 +47,7 @@ export function StocksActionDialog({
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
   const form = useForm<StockFormValues>({
-    resolver: zodResolver(stockSchema),
+    resolver: zodResolver(stockSchema) as never,
     defaultValues: isEdit
       ? {
           productId: currentStock.productId,

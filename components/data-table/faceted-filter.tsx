@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Check, PlusCircle } from "lucide-react";
 import { type Column } from "@tanstack/react-table";
 import { cn } from "~/lib/utils";
@@ -18,7 +19,6 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
-import { useState } from "react";
 
 type DataTableFacetedFilterProps<TData, TValue> = {
   column?: Column<TData, TValue>;
@@ -28,19 +28,6 @@ type DataTableFacetedFilterProps<TData, TValue> = {
     value: string;
     icon?: React.ComponentType<{ className?: string }>;
   }[];
-};
-
-type DataServerFacetedFilterProps = {
-  title: string;
-  options: {
-    label: string;
-    value: string;
-    icon?: React.ComponentType<{ className?: string }>;
-    count?: number;
-  }[];
-  selectedValues: string[];
-  onChange: (values: string[]) => void;
-  className?: string;
 };
 
 export function DataTableFacetedFilter<TData, TValue>({
@@ -146,135 +133,7 @@ export function DataTableFacetedFilter<TData, TValue>({
                     onSelect={() => column?.setFilterValue(undefined)}
                     className="justify-center text-center"
                   >
-                    Hapus filter
-                  </CommandItem>
-                </CommandGroup>
-              </>
-            )}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-export function DataServerFacetedFilter({
-  title,
-  options,
-  selectedValues,
-  onChange,
-  className,
-}: DataServerFacetedFilterProps) {
-  const [open, setOpen] = useState(false);
-  const selectedSet = new Set(selectedValues);
-
-  const handleSelect = (value: string) => {
-    const newSelectedSet = new Set(selectedSet);
-
-    if (newSelectedSet.has(value)) {
-      newSelectedSet.delete(value);
-    } else {
-      newSelectedSet.add(value);
-    }
-
-    onChange(Array.from(newSelectedSet));
-  };
-
-  const handleClear = () => {
-    onChange([]);
-    setOpen(false);
-  };
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className={cn("h-8 border-dashed", className)}
-        >
-          <PlusCircle className="size-4" />
-          {title}
-          {selectedValues.length > 0 && (
-            <>
-              <Separator orientation="vertical" className="mx-2 h-4" />
-              <Badge
-                variant="secondary"
-                className="rounded-sm px-1 font-normal lg:hidden"
-              >
-                {selectedValues.length}
-              </Badge>
-              <div className="hidden space-x-1 lg:flex">
-                {selectedValues.length > 2 ? (
-                  <Badge
-                    variant="secondary"
-                    className="rounded-sm px-1 font-normal"
-                  >
-                    {selectedValues.length} selected
-                  </Badge>
-                ) : (
-                  options
-                    .filter((option) => selectedSet.has(option.value))
-                    .map((option) => (
-                      <Badge
-                        variant="secondary"
-                        key={option.value}
-                        className="rounded-sm px-1 font-normal"
-                      >
-                        {option.label}
-                      </Badge>
-                    ))
-                )}
-              </div>
-            </>
-          )}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-50 p-0" align="start">
-        <Command>
-          <CommandInput placeholder={title} />
-          <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandGroup>
-              {options.map((option) => {
-                const isSelected = selectedSet.has(option.value);
-                return (
-                  <CommandItem
-                    key={option.value}
-                    onSelect={() => handleSelect(option.value)}
-                  >
-                    <div
-                      className={cn(
-                        "border-primary flex size-4 items-center justify-center rounded-sm border",
-                        isSelected
-                          ? "bg-primary text-primary-foreground"
-                          : "opacity-50 [&_svg]:invisible",
-                      )}
-                    >
-                      <Check className="h-4 w-4" />
-                    </div>
-                    {option.icon && (
-                      <option.icon className="text-muted-foreground size-4" />
-                    )}
-                    <span>{option.label}</span>
-                    {option.count !== undefined && (
-                      <span className="ms-auto flex h-4 w-4 items-center justify-center font-mono text-xs">
-                        {option.count}
-                      </span>
-                    )}
-                  </CommandItem>
-                );
-              })}
-            </CommandGroup>
-            {selectedValues.length > 0 && (
-              <>
-                <CommandSeparator />
-                <CommandGroup>
-                  <CommandItem
-                    onSelect={handleClear}
-                    className="justify-center text-center"
-                  >
-                    Hapus filter
+                    Clear filters
                   </CommandItem>
                 </CommandGroup>
               </>

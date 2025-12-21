@@ -2,12 +2,8 @@ import { X } from "lucide-react";
 import { type Table } from "@tanstack/react-table";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import {
-  DataServerFacetedFilter,
-  DataTableFacetedFilter,
-} from "./faceted-filter";
+import { DataTableFacetedFilter } from "./faceted-filter";
 import { DataTableViewOptions } from "./view-options";
-import { cn } from "~/lib/utils";
 
 type DataTableToolbarProps<TData> = {
   table: Table<TData>;
@@ -22,29 +18,6 @@ type DataTableToolbarProps<TData> = {
       icon?: React.ComponentType<{ className?: string }>;
     }[];
   }[];
-};
-
-type FilterConfig = {
-  id: string;
-  title: string;
-  options: {
-    label: string;
-    value: string;
-    icon?: React.ComponentType<{ className?: string }>;
-    count?: number;
-  }[];
-};
-
-type DataServerToolbarProps = {
-  searchValue: string;
-  onSearchChange: (value: string) => void;
-  searchPlaceholder?: string;
-  filters: FilterConfig[];
-  filterValues: Record<string, string[]>;
-  onFilterChange: (filterId: string, values: string[]) => void;
-  onReset: () => void;
-  rightContent?: React.ReactNode;
-  className?: string;
 };
 
 export function DataTableToolbar<TData>({
@@ -107,60 +80,6 @@ export function DataTableToolbar<TData>({
         )}
       </div>
       <DataTableViewOptions table={table} />
-    </div>
-  );
-}
-
-export function DataServerToolbar({
-  searchValue,
-  onSearchChange,
-  searchPlaceholder = "Search...",
-  filters,
-  filterValues,
-  onFilterChange,
-  onReset,
-  rightContent,
-  className,
-}: DataServerToolbarProps) {
-  const hasActiveFilters =
-    searchValue.length > 0 ||
-    Object.values(filterValues).some((values) => values.length > 0);
-
-  return (
-    <div className={cn("flex items-center justify-between", className)}>
-      <div className="flex flex-1 flex-col-reverse items-start gap-y-2 sm:flex-row sm:items-center sm:space-x-2">
-        <Input
-          placeholder={searchPlaceholder}
-          value={searchValue}
-          onChange={(event) => onSearchChange(event.target.value)}
-          className="h-8 w-37.5 lg:w-62.5"
-        />
-
-        <div className="flex gap-x-2">
-          {filters.map((filter) => (
-            <DataServerFacetedFilter
-              key={filter.id}
-              title={filter.title}
-              options={filter.options}
-              selectedValues={filterValues[filter.id] || []}
-              onChange={(values) => onFilterChange(filter.id, values)}
-            />
-          ))}
-        </div>
-
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            onClick={onReset}
-            className="h-8 px-2 lg:px-3"
-          >
-            Reset
-            <X className="ms-2 h-4 w-4" />
-          </Button>
-        )}
-      </div>
-
-      {rightContent && <div className="flex items-center">{rightContent}</div>}
     </div>
   );
 }
