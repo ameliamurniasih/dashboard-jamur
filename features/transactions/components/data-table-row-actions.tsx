@@ -19,8 +19,6 @@ type DataTableRowActionsProps = {
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { setOpen, setCurrentRow } = useTransactionStore();
-
-  console.log("Row Original", row.original);
   return (
     <>
       <DropdownMenu modal={false}>

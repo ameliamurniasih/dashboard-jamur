@@ -35,7 +35,7 @@ export function ProfileDropdown({ user }: { user: ProfileUser }) {
                 src={user.avatar || "/avatars/shadcn.jpg"}
                 alt="shadcn"
               />
-              <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+              <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
